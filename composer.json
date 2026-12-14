@@ -1,0 +1,8 @@
+{
+    "name": "logtakes/logtakes-php",
+    "description": "Report standalone PHP exceptions to Logtakes.",
+    "type": "library",
+    "license": "MIT",
+    "require": { "php": "^8.1", "ext-curl": "*" },
+    "autoload": { "psr-4": { "Logtakes\\Php\\": "src/" } }
+}
