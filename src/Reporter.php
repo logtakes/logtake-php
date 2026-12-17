@@ -11,6 +11,7 @@ final class Reporter
         private string $projectRoot,
         private array $publicMessages = [],
         private string $environment = 'production',
+        private int $timeoutMs = 500,
     ) {}
 
     /** Returns the accepted issue URL, or null if delivery fails. */
@@ -41,11 +42,12 @@ final class Reporter
                 'route' => PHP_SAPI === 'cli' ? 'CLI' : 'HTTP', 'environment' => $this->environment,
                 'occurred_at' => gmdate(DATE_ATOM), 'frames' => $frames,
             ];
+            $timeout = max(1, min(2000, $this->timeoutMs));
             $request = curl_init($endpoint);
             curl_setopt_array($request, [
                 CURLOPT_POST => true, CURLOPT_POSTFIELDS => json_encode($data, JSON_THROW_ON_ERROR),
                 CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Accept: application/json', 'Authorization: Bearer '.$url['user']],
-                CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT_MS => 500, CURLOPT_TIMEOUT_MS => 2000,
+                CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT_MS => min(500, $timeout), CURLOPT_TIMEOUT_MS => $timeout,
             ]);
             $body = curl_exec($request);
             if (!is_string($body) || !in_array(curl_getinfo($request, CURLINFO_RESPONSE_CODE), [200, 201], true)) {
