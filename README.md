@@ -14,4 +14,14 @@ Open the returned URL or Issues → Backend. In your existing exception handler 
 
 ## Delivery timeout (v0.1.1+)
 
-The plain PHP reporter has a 500 ms total delivery timeout by default. The optional named constructor argument `timeoutMs` is clamped to 1–2,000 ms. Calling `capture()` directly still waits for delivery. If your application already has a background job system, call the reporter from its worker instead of waiting in the request handler.
+The plain PHP reporter has a 2,000 ms total delivery timeout by default (500 ms before v0.1.2, which was too short for distant or slow connections). The optional named constructor argument `timeoutMs` is clamped to 1–2,000 ms. Calling `capture()` directly still waits for delivery. If your application already has a background job system, call the reporter from its worker instead of waiting in the request handler.
+
+## Delivery failures (v0.1.2+)
+
+When `capture()` returns null, the reporter's public `failure` property says why: an invalid DSN, an unreachable or slow endpoint, or the HTTP status the ingest endpoint returned. It is null after a successful delivery.
+
+    if ($reporter->capture($exception) === null) {
+        error_log($reporter->failure);
+    }
+
+Stack frames now include the class name. Closure and anonymous class names are sent without the source path PHP 8.4 embeds in them.
